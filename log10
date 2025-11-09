@@ -1,0 +1,36 @@
+import numpy as np 
+class RBFNetwork: 
+    def __init__(self,input_dim,num_centers,output_dim): 
+        self.input_dim=input_dim 
+        self.num_centers=num_centers 
+        self.output_dim=output_dim 
+        self.centers=np.random.randn(self.num_centers,self.input_dim) 
+        self.beta=1.0 
+        self.weights=np.random.randn(self.num_centers,self.output_dim) 
+    def _rbf(self,x,c): 
+        return np.exp(-self.beta*np.linalg.norm(x-c)**2) 
+     
+    def _compute_activations(self,X): 
+        G=np.zeros((X.shape[0],self.num_centers)) 
+        for i,x in enumerate(X): 
+            for j,c in enumerate(self.centers): 
+                G[i,j]=self._rbf(x,c) 
+        return G 
+         
+    def fit(self,X,Y): 
+        G=self._compute_activations(X) 
+        self.weights=np.linalg.pinv(G).dot(Y) 
+     
+    def predict(self,X): 
+        G=self._compute_activations(X) 
+        return G.dot(self.weights) 
+     
+if __name__=="__main__": 
+    X=np.linspace(-1,1,10).reshape(-1,1) 
+    Y=np.sin(np.pi*X) 
+    rbf=RBFNetwork(input_dim=1,num_centers=5,output_dim=1) 
+    rbf.fit(X,Y) 
+    X_test=np.linspace(-1,1,100).reshape(-1,1) 
+    Y_pred=rbf.predict(X_test) 
+    for i in range(5): 
+        print(f"input:{X_test[i][0]:.2f},prediction:{Y_pred[i][0]:.2f}")
